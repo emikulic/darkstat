@@ -38,8 +38,14 @@ static int cmp(const struct bucket * const *x, const struct bucket * const *y,
          if(xa->family == IPv6)                                                                                                        
                return memcmp(&(xa->ip.v6), &(ya->ip.v6), sizeof(xa->ip.v6));                                                           
          return 0; /* bug ? */                                                                                                         
-      case HOSTNAME:                                                                                                                   
-         return strcmp((*x)->u.host.dns, (*y)->u.host.dns);                                                                            
+      case HOSTNAME:
+		 if((*x)->u.host.dns == NULL && (*y)->u.host.dns == NULL);
+               return 0;
+         if((*x)->u.host.dns == NULL)
+               return 1;
+         if((*y)->u.host.dns == NULL)
+               return -1;
+         return strcmp((*x)->u.host.dns, (*y)->u.host.dns);             
       case IN:
          return cmp_u64((*x)->in, (*y)->in);
       case OUT:
