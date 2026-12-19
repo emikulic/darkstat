@@ -117,7 +117,7 @@ RB_GENERATE_STATIC(tree_t, tree_rec, ptree, tree_cmp)
 void
 dns_queue(const struct addr *const ipaddr)
 {
-   struct tree_rec *rec;
+   struct tree_rec tmp, *rec;
    ssize_t num_w;
 
    if (pid == -1)
@@ -127,25 +127,28 @@ dns_queue(const struct addr *const ipaddr)
       verbosef("dns_queue() for unknown family %d", ipaddr->family);
       return;
    }
-
+         
+   /* check if already present if so return */                                                                                         
+   memcpy(&tmp.ip, ipaddr, sizeof(tmp.ip));                                                                                            
+   if (RB_FIND(tree_t, &ip_tree, &tmp) != NULL) {                                                                                      
+      return;                                                                                                                          
+   }                                                                                                                                   
+                                                                                                                                    
    rec = xmalloc(sizeof(*rec));
    memcpy(&rec->ip, ipaddr, sizeof(rec->ip));
 
-   if (RB_INSERT(tree_t, &ip_tree, rec) != NULL) {
-      /* Already queued - this happens seldom enough that we don't care about
-       * the performance hit of needlessly malloc()ing. */
-      verbosef("already queued %s", addr_to_str(ipaddr));
-      free(rec);
+   /* try to write to the pipe and insert the record if successfull */                                                                 
+   num_w = write(dns_sock[PARENT], ipaddr, sizeof(*ipaddr)); /* won't block */                                                         
+   if (num_w == sizeof(*ipaddr)) {                                                                                                     
+      if (RB_INSERT(tree_t, &ip_tree, rec) != NULL) {                                                                                  
+        err(1, "dns_queue RB_INSERT %s failed", addr_to_str(ipaddr));                                                                  
+        free(rec);                                                                                                                     
+      }                                                                                                                                
       return;
    }
 
-   num_w = write(dns_sock[PARENT], ipaddr, sizeof(*ipaddr)); /* won't block */
-   if (num_w == 0)
-      warnx("dns_queue: write: ignoring end of file");
-   else if (num_w == -1)
-      warn("dns_queue: ignoring write error");
-   else if (num_w != sizeof(*ipaddr))
-      err(1, "dns_queue: wrote %zu instead of %zu", num_w, sizeof(*ipaddr));
+   /* write failed cleanup */                                                                                                          
+   free(rec);                                                                                                                          
 }
 
 static void

@@ -171,6 +171,8 @@ static int decode_ether(DECODER_ARGS) {
          /* known protocol, don't complain about it. */
          return 0;
       default:
+         if (type < 1536) /* 0x600 DIX frame not 802.3 */                                                                               
+            return 0;                                                                                                                  
          verbosef("ether: unknown protocol (0x%04x)", type);
          return 0;
    }

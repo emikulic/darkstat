@@ -10,6 +10,7 @@
 #include "cdefs.h"
 #include "err.h"
 #include "hosts_db.h"
+#include <string.h> /* memset(), strcmp() */
 
 static int cmp_u64(const uint64_t a, const uint64_t b) {
    if (a < b) return (1);
@@ -27,6 +28,24 @@ static int cmp_i64(const int64_t a, const int64_t b) {
 static int cmp(const struct bucket * const *x, const struct bucket * const *y,
     const enum sort_dir dir) {
    switch (dir) {
+	  case IP:                                                                                                                         
+         const struct addr *xa = (const struct addr *)&(*x)->u.host.addr;                                                              
+         const struct addr *ya = (const struct addr *)&(*y)->u.host.addr;                                                              
+         if(xa->family != ya->family)                                                                                                  
+               return (int)xa->family - (int)ya->family;                                                                               
+         if(xa->family == IPv4)                                                                                                        
+               return memcmp(&(xa->ip.v4), &(ya->ip.v4), sizeof(xa->ip.v4));                                                           
+         if(xa->family == IPv6)                                                                                                        
+               return memcmp(&(xa->ip.v6), &(ya->ip.v6), sizeof(xa->ip.v6));                                                           
+         return 0; /* bug ? */                                                                                                         
+      case HOSTNAME:
+		 if((*x)->u.host.dns == NULL && (*y)->u.host.dns == NULL);
+               return 0;
+         if((*x)->u.host.dns == NULL)
+               return 1;
+         if((*y)->u.host.dns == NULL)
+               return -1;
+         return strcmp((*x)->u.host.dns, (*y)->u.host.dns);             
       case IN:
          return cmp_u64((*x)->in, (*y)->in);
       case OUT:
