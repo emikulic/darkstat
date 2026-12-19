@@ -297,8 +297,8 @@ format_cols_host(struct str *buf)
    str_append(buf,
       "<table>\n"
       "<tr>\n"
-      " <th>IP</th>\n"
-      " <th>Hostname</th>\n");
+      " <th><a href=\"?sort=ip\">IP</a></th>\n"                                                                                        
+      " <th><a href=\"?sort=hostname\">Hostname</a></th>\n");                                                                          
    if (hosts_db_show_macs) str_append(buf,
       " <th>MAC Address</th>\n");
    str_append(buf,
@@ -1021,6 +1021,8 @@ html_hosts_main(const char *qs)
 
    /* validate sort */
    if (qs_sort == NULL) sort = TOTAL;
+   else if (strcmp(qs_sort, "ip") == 0) sort = IP;                                                                                     
+   else if (strcmp(qs_sort, "hostname") == 0) sort = HOSTNAME;
    else if (strcmp(qs_sort, "total") == 0) sort = TOTAL;
    else if (strcmp(qs_sort, "in") == 0) sort = IN;
    else if (strcmp(qs_sort, "out") == 0) sort = OUT;
