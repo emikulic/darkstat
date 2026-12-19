@@ -54,7 +54,7 @@ struct bucket {
    } u;
 };
 
-enum sort_dir { IN, OUT, TOTAL, LASTSEEN };
+enum sort_dir { IP, HOSTNAME, IN, OUT, TOTAL, LASTSEEN };
 
 extern int hosts_db_show_macs;
 
